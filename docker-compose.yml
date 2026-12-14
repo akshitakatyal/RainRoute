@@ -1,0 +1,54 @@
+version: "3.8"
+
+# ANTHROPIC_API_KEY / ANTHROPIC_MODEL are optional. Unset (the default),
+# every node uses SimpleQueryTranslator (a local heuristic, no network call)
+# for POST /query. Set ANTHROPIC_API_KEY in your shell before `docker
+# compose up` (or in a local .env file, untracked) to switch all three
+# nodes to the real LLM-backed translator instead — no code change needed.
+services:
+  node1:
+    build: .
+    environment:
+      - NODE_ID=1
+      - NODE_ADDRESS=node1:8080
+      - CLUSTER_NODES=node1:8080,node2:8080,node3:8080
+      - WAL_PATH=/data/wal.log
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-claude-3-5-haiku-20241022}
+    volumes:
+      - node1-data:/data
+    ports:
+      - "8081:8080"
+
+  node2:
+    build: .
+    environment:
+      - NODE_ID=2
+      - NODE_ADDRESS=node2:8080
+      - CLUSTER_NODES=node1:8080,node2:8080,node3:8080
+      - WAL_PATH=/data/wal.log
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-claude-3-5-haiku-20241022}
+    volumes:
+      - node2-data:/data
+    ports:
+      - "8082:8080"
+
+  node3:
+    build: .
+    environment:
+      - NODE_ID=3
+      - NODE_ADDRESS=node3:8080
+      - CLUSTER_NODES=node1:8080,node2:8080,node3:8080
+      - WAL_PATH=/data/wal.log
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-claude-3-5-haiku-20241022}
+    volumes:
+      - node3-data:/data
+    ports:
+      - "8083:8080"
+
+volumes:
+  node1-data:
+  node2-data:
+  node3-data:
